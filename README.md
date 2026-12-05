@@ -1,18 +1,21 @@
 # 💰 Expense Tracker - Dark Pro Edition
-**By Shruti Mishra | NIELIT Lucknow | Reg: NIELIT/LKO/IC/Q11/39701 | Grade: S**
+**By Shruti Mishra **
 
-A modern dark-themed personal expense tracker built with Python, Tkinter, SQLite, and Streamlit.
+A modern dark-themed personal expense tracker built with Python, SQLite and Streamlit.
 
 ### 🌐 Live Website
-**[Click here to see Live Demo -> https://expense-tracker-dark-pro.streamlit.app/](https://expense-tracker-dark-pro.streamlit.app/)**
+**[Click Here To See Live Demo](https://expense-tracker-dark-pro.streamlit.app/)**
 
 ### ✨ Features
-- Dark Pro UI inspired by CRED/PhonePe
-- Category-wise dashboard (Food, Shopping, Travel)
-- Regex validation for date (DD-MM-YYYY)
-- SQLite database + CSV Export
-- Converts to .EXE and Web App
+- Dark Pro UI inspired by CRED / PhonePe
+- Multi-Profile Support - Each user has a separate account
+- PIN Lock Security - every profile is protected with a pin
+- Category-wise Dashboard (Food, Shopping, Travel & More)
+- Monthly Expense Report with Charts
+- Date-wise Filtering & Search
+- SQLite Database + CSV Export
 
-### 🖥️ How to Run Desktop App
+### 🖥️ How To Run Web App
 ```bash
-python main.py
+pip install -r requirements.txt
+streamlit run app.py
