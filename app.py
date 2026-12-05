@@ -138,9 +138,40 @@ with c2:
     st.plotly_chart(fig2, use_container_width=True)
 # Table
 st.subheader("Recent Transactions")
+
 if not df.empty:
     st.dataframe(df, use_container_width=True, hide_index=True)
+
     csv = df.to_csv(index=False).encode('utf-8')
-    st.download_button("Download CSV", csv, "expenses.csv", "text/csv")
+
+    st.download_button(
+        "📥 Download CSV",
+        csv,
+        "expenses.csv",
+        "text/csv"
+    )
+
 else:
-    st.info("Abhi koi kharcha nahi hai, upar se add karo.")
+    st.markdown("""
+    <div style="
+        background: linear-gradient(135deg, #202A3B, #151B28);
+        border: 1px solid #344258;
+        border-radius: 15px;
+        padding: 35px 20px;
+        text-align: center;
+        margin-top: 15px;
+    ">
+        <div style="font-size: 45px;">💸</div>
+        <h3 style="color: white;">
+            No Transactions Yet
+        </h3>
+        <p style="color: #AAB6C5;">
+            Your recent expenses will appear here
+            once you add your first transaction.
+        </p>
+        <p style="color: #60A5FA;">
+            Start tracking your expenses!
+        </p>
+    </div>
+    """, unsafe_allow_html=True)
+
