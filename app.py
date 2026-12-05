@@ -1,4 +1,3 @@
-# app.py - Shruti Mishra - Profile + PIN Personal Tracker# app.py - Shruti Mishra - Profile + PIN Personal Tracker
 import streamlit as st
 import sqlite3
 import pandas as pd
