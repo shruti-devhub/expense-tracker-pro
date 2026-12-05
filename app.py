@@ -8,7 +8,7 @@ from datetime import datetime
 st.set_page_config(page_title="Expense Tracker", page_icon="💰", layout="wide")
 st.markdown("""<style>.stApp {background-color: #0F0F10;} div[data-testid="stMetric"] {background-color: #1C1C1E; border: 1px solid #2C2C2E; padding: 15px; border-radius: 12px;} div[data-testid="stMetricLabel"] {color: #8E8E93;} div[data-testid="stMetricValue"] {color: #FFFFFF;} .login-card {background: linear-gradient(180deg, #0F2A4A 0%, #0A1A33 100%); border: 1px solid #1E3A5F; border-radius: 20px; padding: 35px; max-width: 560px; margin: auto;} .login-title {text-align: center; color: white; font-size: 26px; font-weight: 700;} .login-subtitle {text-align: center; color: #B8C5D6; font-size: 14px; margin-bottom: 25px;} .login-heading {color: white; font-size: 20px; font-weight: 700; margin-bottom: 18px;} .login-label {color: white; font-size: 14px; font-weight: 500; margin-bottom: 6px; margin-top: 12px;} div[data-testid="stTextInput"] input {background-color: #2A4A6B !important; color: white !important; border: none !important; border-radius: 10px !important; padding: 14px !important;} div[data-testid="stButton"] > button[kind="primary"] {background: linear-gradient(90deg, #00C6FF 0%, #0072FF 100%) !important; color: white !important; border: none !important; border-radius: 10px !important; padding: 14px !important; font-weight: 800 !important; width: 100%;}</style>""", unsafe_allow_html=True)
 
-DB_NAME = "expense.db"
+DB_NAME = "expense_v2.db"
 def get_conn(): return sqlite3.connect(DB_NAME)
 def hash_pin(p): return hashlib.sha256(p.encode()).hexdigest()
 
