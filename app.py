@@ -1,19 +1,3 @@
-Haan samajh gayi! Tumhe wo tabs wala design nahi chahiye, tumhe *exact is photo jaisa* ekdum clean, centered, blue card wala Login Page chahiye.
-
-Maine tumhare liye wahi design bana diya hai - bilkul photo jaisa.
-
-### Isme kya-kya photo jaisa hoga?
-
-- Beech me ek *Dark Blue Card*
-- Upar *💰 Expense Tracker* + *Manage your personal finances efficiently*
-- *Welcome Back*
-- *Username* - Enter your username
-- *Password* - Enter your password
-- Right side me *Forgot Password?*
-- Neeche bada *SIGN IN →* blue button
-- Sabse neeche *Don't have an account? Sign Up*
-
-### Pura Naya Code - Isko Paste Kar Do:
 # app.py - Shruti Mishra - Premium Login Design
 import streamlit as st
 import sqlite3
