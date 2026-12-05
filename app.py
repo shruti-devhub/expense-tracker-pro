@@ -1,6 +1,5 @@
 # app.py - Website Version - Shruti Mishra
 import streamlit as st
-import plotly.express as px
 import sqlite3
 import pandas as pd
 from datetime import datetime
@@ -25,7 +24,7 @@ conn.execute('''CREATE TABLE IF NOT EXISTS expenses
 conn.commit(); conn.close()
 
 st.title("💰 EXPENSE TRACKER - Dark Pro")
-st.caption("Develop by-SHRUTI MISHRA")
+st.caption("SHRUTI MISHRA • NIELIT LKO • S GRADE • Reg: NIELIT/LKO/IC/Q11/39701")
 
 # Fetch Data
 con = sqlite3.connect(DB_NAME)
@@ -47,17 +46,17 @@ st.divider()
 # Add Form
 with st.form("add_form"):
     col1, col2, col3, col4 = st.columns(4)
-    date = col1.text_input("DATE (DD-MM-YYYY)", datetime.now().strftime("%d-%m-%Y"))
+    date = col1.date_input("EXPENSE DATE",datetime.now)
     category = col2.selectbox("CATEGORY", ["Food","Travel","Shopping","Study","Other"])
     amount = col3.number_input("AMOUNT", min_value=1.0, step=10.0)
     note = col4.text_input("NOTE", placeholder="Chai at canteen")
     submitted = st.form_submit_button("ADD EXPENSE →", use_container_width=True, type="primary")
     if submitted:
         con = sqlite3.connect(DB_NAME)
-        con.execute("INSERT INTO expenses (date, category, amount, note) VALUES (?,?,?,?)", (date, category, amount, note))
+        con.execute("INSERT INTO expenses (date, category, amount, note) VALUES (?,?,?,?)", (date.strftime("%d-%m-%Y"), category, amount, note))
         con.commit(); con.close()
         st.success("Added!"); st.rerun()
-# --- NEW USER KE LIYE 0 SE START KARNE KA BUTTON ---
+        # --- NEW USER KE LIYE 0 SE START KARNE KA BUTTON ---
 if st.button("🗑️ Clear All & Start from 0"):
     con = sqlite3.connect(DB_NAME)
     con.execute("DELETE FROM expenses")
@@ -65,6 +64,69 @@ if st.button("🗑️ Clear All & Start from 0"):
     con.close()
     st.success("Sab clear! Ab new user 0 se start kar sakta hai")
     st.rerun()
+
+# ---------------- MONTHLY EXPENSE REPORT ----------------
+st.divider()
+st.subheader("📅 Monthly Expense Report")
+
+if not df.empty:
+    report_df = df.copy()
+    report_df["parsed_date"] = pd.to_datetime(
+        report_df["date"], format="%d-%m-%Y"
+    )
+
+    report_df["month"] = report_df["parsed_date"].dt.strftime("%B %Y")
+
+    months = sorted(
+        report_df["month"].unique(),
+        key=lambda x: datetime.strptime(x, "%B %Y")
+    )
+
+    selected_month = st.selectbox("Select Month", months)
+
+    monthly_df = report_df[report_df["month"] == selected_month]
+
+    st.metric(
+        "Monthly Expenses",
+        f"₹ {monthly_df['amount'].sum():,.2f}"
+    )
+
+    fig = px.pie(
+        monthly_df,
+        names="category",
+        values="amount",
+        title="Monthly Category Report"
+    )
+    st.plotly_chart(fig, use_container_width=True)
+
+    # ---------------- DATE WISE FILTER ----------------
+    st.subheader("🔍 Date-wise Expense Filtering")
+
+    start_date = st.date_input(
+        "From Date", value=report_df["parsed_date"].min().date()
+    )
+    end_date = st.date_input(
+        "To Date", value=report_df["parsed_date"].max().date()
+    )
+
+    if start_date <= end_date:
+        filtered_df = report_df[
+            (report_df["parsed_date"].dt.date >= start_date) &
+            (report_df["parsed_date"].dt.date <= end_date)
+        ]
+
+        st.metric(
+            "Filtered Expenses",
+            f"₹ {filtered_df['amount'].sum():,.2f}"
+        )
+
+        st.dataframe(filtered_df, use_container_width=True)
+    else:
+        st.error("Invalid date range!")
+
+else:
+    st.info("No expenses available yet.")
+
 # Table
 # --- CHART SECTION ---
 st.subheader("📊 Spending Analysis")
@@ -75,10 +137,11 @@ with c1:
 with c2:
     fig2 = px.bar(df, x='category', y='amount', color='category', title='Amount by Category')
     st.plotly_chart(fig2, use_container_width=True)
+# Table
 st.subheader("Recent Transactions")
 if not df.empty:
     st.dataframe(df, use_container_width=True, hide_index=True)
     csv = df.to_csv(index=False).encode('utf-8')
     st.download_button("Download CSV", csv, "expenses.csv", "text/csv")
 else:
-    st.info("There is no any kharcha, add from top.")
+    st.info("Abhi koi kharcha nahi hai, upar se add karo.")
