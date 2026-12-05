@@ -25,8 +25,6 @@ conn.execute('''CREATE TABLE IF NOT EXISTS expenses
 conn.commit(); conn.close()
 
 st.title("💰 EXPENSE TRACKER - Dark Pro")
-st.caption("SHRUTI MISHRA • NIELIT LKO • S GRADE • Reg: NIELIT/LKO/IC/Q11/39701")
-
 # Fetch Data
 con = sqlite3.connect(DB_NAME)
 df = pd.read_sql_query("SELECT * FROM expenses ORDER BY id DESC", con)
