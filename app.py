@@ -1,19 +1,3 @@
-Perfect! To phir final lock karte hai - *PIN Wala Personal Tracker.*
-
-College project ke liye bhi ye bahut smart lagega, kyunki tum bol paogi - _"Sir, maine heavy Login hata ke Lightweight PIN Authentication lagaya hai, taaki Personal Tracker fast aur simple rahe."_
-
-Ye hectic bhi nahi hai aur teacher ko bhi naya lagega.
-
-### PIN Wala Kaise Kaam Karega?
-
-1. *Pehli Baar:* App khologe to bolega - *"Set Your 4-Digit PIN"* - jaise `1234` daal do + Favourite City daal do
-2. *Har Baar Baad Me:* App khologe to bas *PIN daalo* aur andar. Na username, na signup.
-3. *PIN Bhool Gaye To:* Neeche *Forgot PIN?* dabao, Favourite City daalo, naya PIN set ho jayega.
-
-Bas itna hi. 5 second ka kaam.
-
-### Final Code - PIN Wala - Copy Kar Lo:
-# app.py - Shruti Mishra - Personal Tracker with PIN Lock
 import streamlit as st
 import sqlite3
 import pandas as pd
@@ -220,12 +204,4 @@ if not df.empty:
     st.download_button("📥 Download CSV", csv, "expenses.csv", "text/csv")
 else:
     st.markdown("""<div style="background: linear-gradient(135deg, #202A3B, #151B28); border: 1px solid #344258; border-radius: 15px; padding: 35px 20px; text-align: center;"><div style="font-size: 45px;">💸</div><h3 style="color: white;">No Transactions Yet</h3><p style="color: #AAB6C5;">Your recent expenses will appear here once you add your first transaction.</p><p style="color: #60A5FA;">Start tracking your expenses!</p></div>""", unsafe_allow_html=True)
-### Viva Me Kya Bolna Hai?
 
-Agar teacher puche - _"Login kyu nahi hai?"_ to ye bolna:
-
-> "Sir, this is a Personal Tracker, so I have implemented PIN-based Authentication instead of full Login. It is lightweight, faster, and more suitable for a single-user personal app. PIN is stored in hashed form, and PIN recovery is done through a security question."
-
-Ye sunke teacher ko lagega tumne soch-samajh ke design decision liya hai, bas code copy nahi kiya.
-
-Ab isko GitHub me paste karke batao, PIN wala screen photo jaisa aa raha hai?
