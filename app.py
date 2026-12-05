@@ -1,4 +1,4 @@
-# app.py - Website Version - Shruti Mishra - WITH LOGIN
+# app.py - Website Version - Shruti Mishra - WITH LOGIN & FORGOT PASSWORD
 import streamlit as st
 import sqlite3
 import pandas as pd
@@ -29,10 +29,13 @@ def hash_pass(password):
 # --- DATABASE SETUP ---
 con = get_conn()
 con.execute('''CREATE TABLE IF NOT EXISTS users
-            (username TEXT PRIMARY KEY, password TEXT)''')
+            (username TEXT PRIMARY KEY, password TEXT, security_answer TEXT)''')
 con.execute('''CREATE TABLE IF NOT EXISTS expenses
             (id INTEGER PRIMARY KEY AUTOINCREMENT, username TEXT, date TEXT, category TEXT, amount REAL, note TEXT)''')
-# Purane data ke liye username column add karna (agar nahi hai to)
+# For old users table - add security column if missing
+user_cols = [c[1] for c in con.execute("PRAGMA table_info(users)").fetchall()]
+if 'security_answer' not in user_cols:
+    con.execute("ALTER TABLE users ADD COLUMN security_answer TEXT DEFAULT ''")
 cols = [c[1] for c in con.execute("PRAGMA table_info(expenses)").fetchall()]
 if 'username' not in cols:
     con.execute("ALTER TABLE expenses ADD COLUMN username TEXT DEFAULT 'old_user'")
@@ -43,13 +46,14 @@ if 'logged_in' not in st.session_state:
     st.session_state.logged_in = False
     st.session_state.username = ""
 
-# ================= LOGIN / SIGNUP PAGE =================
+# ================= LOGIN / SIGNUP / FORGOT PASSWORD =================
 if not st.session_state.logged_in:
     st.title("💰 EXPENSE TRACKER - Dark Pro")
-    st.subheader("Apna Account Banao Ya Login Karo")
+    st.subheader("Welcome! Please Login or Create an Account to Continue")
 
-    tab1, tab2 = st.tabs(["🔐 Login", "🆕 New User? Signup"])
+    tab1, tab2, tab3 = st.tabs(["🔐 Login", "🆕 Sign Up", "🔑 Forgot Password?"])
 
+    # ---------- LOGIN ----------
     with tab1:
         u = st.text_input("Username", key="login_u")
         p = st.text_input("Password", type="password", key="login_p")
@@ -63,37 +67,66 @@ if not st.session_state.logged_in:
                 st.success(f"Welcome back, {u}!")
                 st.rerun()
             else:
-                st.error("Galat Username ya Password!")
+                st.error("Invalid Username or Password. Please try again.")
 
+    # ---------- SIGNUP ----------
     with tab2:
-        nu = st.text_input("Naya Username Chuno", key="sign_u")
-        np = st.text_input("Naya Password Banao", type="password", key="sign_p")
+        st.write("Create a new account to start tracking your expenses.")
+        nu = st.text_input("Choose a Username", key="sign_u")
+        np = st.text_input("Create a Password", type="password", key="sign_p")
+        nsec = st.text_input("Security Question: What is your favourite city? (For password recovery)", key="sign_sec", placeholder="e.g. Lucknow")
         if st.button("CREATE ACCOUNT →", use_container_width=True):
-            if nu.strip() == "" or np.strip() == "":
-                st.warning("Username aur Password dono bharo!")
+            if nu.strip() == "" or np.strip() == "" or nsec.strip() == "":
+                st.warning("Please fill in all fields.")
             else:
                 con = get_conn()
                 exists = con.execute("SELECT * FROM users WHERE username=?", (nu,)).fetchone()
                 if exists:
-                    st.error("Ye username pehle se hai, koi aur chuno!")
+                    st.error("This username is already taken. Please choose another one.")
                 else:
-                    con.execute("INSERT INTO users VALUES (?,?)", (nu, hash_pass(np)))
+                    con.execute("INSERT INTO users VALUES (?,?,?)", (nu, hash_pass(np), nsec.strip().lower()))
                     con.commit()
-                    st.success("Account ban gaya! Ab Login wale tab se login karo.")
+                    st.success("Account created successfully! Please go to the Login tab to continue.")
+                con.close()
+
+    # ---------- FORGOT PASSWORD ----------
+    with tab3:
+        st.write("Reset your password using your security answer.")
+        fu = st.text_input("Enter Your Username", key="forgot_u")
+        fans = st.text_input("Security Question: What is your favourite city?", key="forgot_ans", placeholder="Enter your answer")
+        fnew = st.text_input("Enter New Password", type="password", key="forgot_new")
+        fconfirm = st.text_input("Confirm New Password", type="password", key="forgot_confirm")
+        if st.button("RESET PASSWORD →", use_container_width=True, type="primary"):
+            if fu.strip() == "" or fans.strip() == "" or fnew.strip() == "":
+                st.warning("Please fill in all fields.")
+            elif fnew != fconfirm:
+                st.error("Passwords do not match. Please try again.")
+            else:
+                con = get_conn()
+                row = con.execute("SELECT * FROM users WHERE username=?", (fu,)).fetchone()
+                if not row:
+                    st.error("User not found. Please check your username.")
+                elif row[2] == "" or row[2] is None:
+                    st.error("Security answer not found for this account. Please create a new account.")
+                elif row[2].lower() != fans.strip().lower():
+                    st.error("Incorrect security answer. Please try again.")
+                else:
+                    con.execute("UPDATE users SET password=? WHERE username=?", (hash_pass(fnew), fu))
+                    con.commit()
+                    st.success("Password reset successfully! Please go to the Login tab to continue.")
                 con.close()
     st.stop()
 
-# ================= MAIN APP - LOGIN KE BAAD =================
-# Top Bar
+# ================= MAIN APP - AFTER LOGIN =================
 top1, top2 = st.columns([4, 1])
-top1.title(f"💰 Hi, {st.session_state.username}!")
+top1.title(f"💰 Hello, {st.session_state.username}!")
 top2.write("")
 if top2.button("🚪 Logout"):
     st.session_state.logged_in = False
     st.session_state.username = ""
     st.rerun()
 
-# Fetch ONLY is user ka Data
+# Fetch ONLY this user's data
 con = get_conn()
 df = pd.read_sql_query("SELECT * FROM expenses WHERE username=? ORDER BY id DESC", con, params=(st.session_state.username,))
 con.close()
@@ -116,19 +149,19 @@ with st.form("add_form"):
     date = col1.date_input("EXPENSE DATE", value=datetime.now().date())
     category = col2.selectbox("CATEGORY", ["Food","Travel","Shopping","Study","Other"])
     amount = col3.number_input("AMOUNT", min_value=1.0, step=10.0)
-    note = col4.text_input("NOTE", placeholder="Chai at canteen")
+    note = col4.text_input("NOTE", placeholder="e.g. Chai at canteen")
     submitted = st.form_submit_button("ADD EXPENSE →", use_container_width=True, type="primary")
     if submitted:
         con = get_conn()
         con.execute("INSERT INTO expenses (username, date, category, amount, note) VALUES (?,?,?,?,?)", (st.session_state.username, date.strftime("%d-%m-%Y"), category, amount, note))
         con.commit(); con.close()
-        st.success("Added!"); st.rerun()
+        st.success("Expense added successfully!"); st.rerun()
 
 if st.button("🗑️ Clear My Data & Start from 0"):
     con = get_conn()
     con.execute("DELETE FROM expenses WHERE username=?", (st.session_state.username,))
     con.commit(); con.close()
-    st.success("Tumhara data clear! Ab 0 se start karo")
+    st.success("Your data has been cleared successfully. You can now start from zero.")
     st.rerun()
 
 # Monthly Report
@@ -153,7 +186,7 @@ if not df.empty:
         st.metric("Filtered Expenses", f"₹ {filtered_df['amount'].sum():,.2f}")
         st.dataframe(filtered_df, use_container_width=True)
     else:
-        st.error("Invalid date range!")
+        st.error("Invalid date range! Please select a valid range.")
 else:
     st.info("No expenses available yet.")
 
