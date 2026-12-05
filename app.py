@@ -408,7 +408,7 @@ if not st.session_state.unlocked:
 # ================= MAIN APP =================
 top1, top2 = st.columns([4, 1])
 top1.title(f"💰 Hello, {st.session_state.username}!")
-if top2.button("🔒 Lock / Switch Profile"):
+if top2.button("🔒 Lock / Switch Profile", key="lock_switch_btn_unique"):
     st.session_state.unlocked = False
     st.session_state.username = ""
     st.session_state.screen = "select"
@@ -432,13 +432,13 @@ with st.form("add_form"):
     category = col2.selectbox("CATEGORY", ["Food","Travel","Shopping","Study","Other"])
     amount = col3.number_input("AMOUNT", min_value=1.0, step=10.0)
     note = col4.text_input("NOTE", placeholder="e.g. Chai at canteen")
-    submitted = st.form_submit_button("ADD EXPENSE →", use_container_width=True, type="primary")
+    submitted = st.form_submit_button("ADD EXPENSE →", use_container_width=True, type="primary", key="add_expense_btn")
     if submitted:
         con = get_conn()
         con.execute("INSERT INTO expenses (username, date, category, amount, note) VALUES (?,?,?,?,?)", (st.session_state.username, date.strftime("%d-%m-%Y"), category, amount, note))
         con.commit(); con.close()
         st.success("Expense added successfully!"); st.rerun()
-if st.button("🗑️ Clear My Data & Start from 0"):
+if st.button("🗑️ Clear My Data & Start from 0",key="clear_my_data_btn"):
     con = get_conn()
     con.execute("DELETE FROM expenses WHERE username=?", (st.session_state.username,))
     con.commit(); con.close()
