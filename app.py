@@ -46,7 +46,7 @@ st.divider()
 # Add Form
 with st.form("add_form"):
     col1, col2, col3, col4 = st.columns(4)
-    date = col1.date_input("EXPENSE DATE",datetime.now)
+    date = col1.date_input("EXPENSE DATE",value=datetime.now().date)
     category = col2.selectbox("CATEGORY", ["Food","Travel","Shopping","Study","Other"])
     amount = col3.number_input("AMOUNT", min_value=1.0, step=10.0)
     note = col4.text_input("NOTE", placeholder="Chai at canteen")
