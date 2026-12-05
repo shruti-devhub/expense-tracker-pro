@@ -151,4 +151,4 @@ if not df.empty:
 else:
     st.markdown("""<div style="background: linear-gradient(135deg, #202A3B, #151B28); border: 1px solid #344258; border-radius: 15px; padding: 35px 20px; text-align: center;"><div style="font-size: 45px;">💸</div><h3 style="color: white;">No Transactions Yet</h3><p style="color: #AAB6C5;">Your recent expenses will appear here once you add your first transaction.</p></div>""", unsafe_allow_html=True)
 st.markdown("---")
-st.markdown("style='text-align: center; color: grey;'>Develop by <b>Shruti Mishra</b>", unsafe_allow_html=True)
+st.markdown("<p style='text-align: center; color: grey; font-size: 13px;'>Developed by <b>Shruti Mishra</b> |GPL</p>", unsafe_allow_html=True)
